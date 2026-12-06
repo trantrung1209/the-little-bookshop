@@ -294,7 +294,182 @@ const CUSTOMERS := [
 			},
 		],
 	},
+	# ================= CHUONG 2: MUA GIO BAC =================
+	# "chapter": 2 = chi xuat hien tu chuong 2. "requires" trong mot lan ghe:
+	# ten NPC phai xong het tuyen truoc thi lan ghe do moi mo.
+	{
+		"name": "Chú Ba",
+		"sprite": "chu_ba",
+		"chapter": 2,
+		"hint": "Sổ của ông: Ba – người đi ve chai, Chủ nhật nào cũng mang sách cũ tới. Thật thà, ít chữ.",
+		"visits": [
+			{
+				"lines": ["Ủa, cháu mở tiệm thiệt rồi hả? Bữa nay chú không bán, chú mua.", "Chú mua một cuốn cho thằng cháu nội. Nó mới vô lớp Một."],
+				"request": "Cháu kiếm giùm chú cuốn nào vui vui, con nít đọc được.",
+				"want": ["thiếu nhi", "hài hước"],
+				"avoid": ["kinh dị", "bi kịch"],
+				"great": "Hình đẹp, chữ to. Thằng nhỏ chắc mê lắm. Cảm ơn cháu!",
+				"ok": "Chắc cũng được, để chú đem về cho nó coi.",
+				"miss": "Cuốn này con nít coi chắc sợ. Thôi để bữa khác.",
+				"page": "Ông ghi: Thằng Ba ve chai mang sách tới, sách rách ông cũng mua. Nó cần tiền cho thằng con đi học.",
+			},
+			{
+				"lines": ["Thằng con chú giờ làm công ty, ít về lắm.", "Chú cũng chẳng dám gọi. Sợ nó mắc cỡ có ông già đi lượm ve chai."],
+				"request": "Có cuốn nào nói chuyện cha con, nhà cửa không cháu?",
+				"want": ["gia đình", "hồi ức"],
+				"avoid": ["kinh dị"],
+				"great": "Đọc mấy trang đầu mà thấy giống nhà chú quá.",
+				"ok": "Để chú đọc thử coi.",
+				"miss": "Cuốn này đâu phải chuyện nhà, cháu.",
+				"page": "Ông ghi: Con thằng Ba đậu đại học. Thằng Ba khoe cả phố, nhưng dặn ông đừng kể với ai là nó đi ve chai.",
+			},
+			{
+				"lines": ["Cháu nè, cái này của ông cháu.", "Năm ngoái ông nhờ chú đánh lại cái chìa. Ổng dặn: nếu ổng có bề gì thì đưa cho cháu."],
+				"request": "Còn cuốn nào chữ to, dễ đọc không? Mắt chú giờ kém rồi.",
+				"want": ["hy vọng", "gia đình"],
+				"avoid": ["bí ẩn"],
+				"great": "Chữ to thiệt, chú đọc được hết. Cất cái chìa cho kỹ nghe cháu.",
+				"ok": "Cũng được, chú đọc từ từ.",
+				"miss": "Rối rắm quá, chú coi không nổi.",
+				"page": "Trang mới: Chú Ba đưa chiếc chìa khoá nhỏ buộc sợi chỉ đỏ. Chú kể đứa con trai giờ làm nhà đất, tên Khải.",
+			},
+		],
+	},
+	{
+		"name": "Anh Phong",
+		"sprite": "anh_phong",
+		"chapter": 2,
+		"hint": "Sổ của ông: một cậu sinh viên áo bạc màu. Ông nhắc tới nhiều lần mà không ghi tên.",
+		"visits": [
+			{
+				"lines": ["(Anh đứng ngoài cửa một lúc lâu mới bước vào.)", "Tôi dạy sử ở trường cấp hai. Cần một cuốn cho học trò."],
+				"request": "Học trò tôi sợ môn sử lắm. Có cuốn nào kể chuyện xưa mà không khô khan không?",
+				"want": ["lịch sử", "can đảm"],
+				"avoid": ["kinh dị"],
+				"great": "Được đó. Tụi nhỏ chắc chịu đọc.",
+				"ok": "Tạm được.",
+				"miss": "Cuốn này tụi nhỏ đọc chắc ngủ gật.",
+				"page": "Ông ghi: Hôm nay mất một cuốn sách. Ông nghi thằng sinh viên áo bạc màu, quát nó trước mặt mọi người.",
+			},
+			{
+				"lines": ["Ngày xưa tôi hay đứng đọc ké ở góc kia.", "Rồi có một chuyện... thôi, từ đó tôi không dám vào nữa."],
+				"request": "Có cuốn nào về người dám bắt đầu lại không?",
+				"want": ["can đảm", "hy vọng"],
+				"avoid": ["bi kịch"],
+				"great": "Cảm ơn. Lần này tôi trả tiền đàng hoàng.",
+				"ok": "Để tôi đọc thử.",
+				"miss": "Không phải cuốn này.",
+				"page": "Ông ghi: Tìm thấy cuốn sách kẹt sau kệ. Thằng nhỏ không lấy. Ông đi tìm nó khắp phố mà không gặp.",
+			},
+			{
+				"lines": ["(Cháu đưa anh đọc trang sổ của ông. Anh im lặng rất lâu.)", "Vậy là ông có đi tìm tôi..."],
+				"request": "Cuốn tôi đọc dở ngày đó, chuyện một người lặng lẽ một mình... tiệm còn không?",
+				"want": ["cô đơn", "hồi ức"],
+				"avoid": ["hài hước"],
+				"great": "Đúng nó rồi. Mười năm tôi mới đọc tiếp được trang cuối.",
+				"ok": "Cũng gần giống. Cảm ơn cháu.",
+				"miss": "Không phải cuốn đó. Nhưng không sao.",
+				"page": "Trang mới: Đã xin lỗi thay ông. Anh Phong ngồi lại uống trà, kể ngày ấy anh đói, đứng đọc ké vì không có tiền mua.",
+			},
+		],
+	},
+	{
+		"name": "Bà Sáu",
+		"sprite": "ba_sau",
+		"chapter": 2,
+		"hint": "Sổ của ông: bà Sáu bán nước chè đầu ngõ. Chiều nào cũng ghé nghe ông đọc sách.",
+		"visits": [
+			{
+				"lines": ["Cháu là cháu ông chủ tiệm hả? Bà bán nước chè đầu ngõ đây.", "Ngày xưa chiều nào ông cụ cũng đọc cho bà nghe một chương."],
+				"request": "Giờ ai đọc cho bà... Cháu lựa giùm bà cuốn nào nhẹ nhàng, có chút chuyện tình.",
+				"want": ["tình yêu", "hồi ức"],
+				"avoid": ["kinh dị"],
+				"great": "Giống mấy cuốn ông cụ hay đọc. Đọc cho bà một đoạn nghe cháu.",
+				"ok": "Cũng được, cháu.",
+				"miss": "Cuốn này ồn ào quá, bà nghe không nổi.",
+				"page": "Ông ghi: Chiều nào bà Sáu cũng ghé, ông đọc cho bà một chương. Bà bảo giọng ông đọc buồn ngủ, mà vẫn ghé.",
+			},
+			{
+				"lines": ["Ông cụ hay ngồi dưới gầm quầy, cạnh cái đèn bàn, đọc đi đọc lại mấy tờ giấy.", "Bà hỏi thì ổng cười, bảo: thư cho đứa cháu."],
+				"request": "Mắt bà mờ rồi. Còn cuốn nào đọc lên nghe êm êm, bà nghe là nhớ không?",
+				"want": ["chữa lành", "hồi ức"],
+				"avoid": ["bí ẩn"],
+				"great": "Bài này đây... ông cụ chép cho bà bằng chữ thật to.",
+				"ok": "Ừ, để bà nghe thử.",
+				"miss": "Cuốn này bà nghe không hiểu, cháu ạ.",
+				"page": "Ông ghi: Mắt bà Sáu mờ hẳn. Ông chép bài thơ bà thích bằng chữ thật to.",
+			},
+			{
+				"lines": ["Ra Tết bà về quê ở với thằng con.", "Bà để lại cái ấm này cho tiệm. Ai đọc sách ở đây thì mời người ta chén nước."],
+				"request": "Cháu lựa cho bà một cuốn, để thằng con đọc cho bà nghe.",
+				"want": ["gia đình", "chữa lành"],
+				"avoid": ["bi kịch"],
+				"great": "Về quê bà sẽ nhớ cái tiệm này lắm.",
+				"ok": "Cảm ơn cháu.",
+				"miss": "Cuốn này buồn, bà sợ nghe khóc mất.",
+				"page": "Trang mới: Bà Sáu về quê. Bà để lại cái ấm chè, dặn: \"Ai đọc sách ở đây thì mời người ta chén nước.\"",
+			},
+		],
+	},
+	{
+		"name": "Anh Khải",
+		"sprite": "ong_khai",
+		"chapter": 2,
+		"hint": "Sổ của ông không ghi tên người này. Chỉ có vài dòng về một thằng nhỏ hay đứng ngoài cửa.",
+		"visits": [
+			{
+				"lines": ["Tôi là Khải, bên công ty nhà đất. Chắc cháu nhận được thư rồi.", "Tôi ghé xem mặt bằng thôi."],
+				"request": "À, bán tôi cuốn gì đọc giết thời gian. Nhanh, cuốn một chút.",
+				"want": ["bí ẩn", "phiêu lưu"],
+				"avoid": ["chữa lành"],
+				"great": "Được. Đọc cái này trên xe khỏi buồn ngủ.",
+				"ok": "Tạm được.",
+				"miss": "Sách gì mà triết lý quá. Thôi.",
+				"page": "Ông ghi: Có thằng nhỏ hay đứng ngoài cửa chờ cha đi ve chai về, không bao giờ chịu vào tiệm.",
+			},
+			{
+				"lines": ["Tấm ảnh trên tường kia... chụp hồi nào vậy?", "Người đứng cạnh xe ve chai đó... thôi, không có gì."],
+				"request": "Có cuốn nào về chuyện hồi nhỏ không. Tự nhiên tôi muốn đọc.",
+				"want": ["hồi ức", "gia đình"],
+				"avoid": ["kinh dị"],
+				"great": "...Ừ. Cuốn này được.",
+				"ok": "Để tôi xem.",
+				"miss": "Không phải cái tôi cần.",
+				"page": "Ông ghi: Tiền học đại học năm đầu của con thằng Ba, ông đưa nó bảo là tiền bán sách hiếm. Thật ra cuốn đó chẳng đáng mấy đồng.",
+			},
+			{
+				"requires": "Chú Ba",
+				"lines": ["Ba tôi kể hết rồi. Chuyện tiền học, chuyện ông cháu.", "Lá thư hỏi mua tiệm... cháu xé đi giùm tôi."],
+				"request": "Còn cuốn nào đọc cho người mắt kém nghe được không? Tối nay tôi về đọc cho ba tôi.",
+				"want": ["gia đình", "hy vọng"],
+				"avoid": ["bi kịch"],
+				"great": "Cảm ơn cháu. Lâu lắm rồi tôi mới về nhà sớm.",
+				"ok": "Chắc ba tôi nghe được.",
+				"miss": "Cuốn này buồn quá, đọc cho ông già nghe không được.",
+				"page": "Trang mới: Anh Khải rút lại lời đề nghị mua tiệm. Anh mua cuốn sách đầu tiên trong đời, để đọc cho cha nghe.",
+			},
+		],
+	},
 ]
+
+
+## Sach moi cua chuong 2: chi nhap duoc tu chuong 2.
+const BOOKS_CH2 := [
+	{"title": "Vần Thơ Mùa Gió Bấc", "genre": "Thơ", "tags": ["hồi ức", "chữa lành", "cô đơn"]},
+	{"title": "Lục Bát Cho Mẹ", "genre": "Thơ", "tags": ["gia đình", "tình yêu", "chữa lành"]},
+	{"title": "Chuyến Xe Đạp Của Ba", "genre": "Tiểu thuyết", "tags": ["gia đình", "hồi ức", "can đảm"]},
+	{"title": "Bút Chì Và Cục Tẩy", "genre": "Thiếu nhi", "tags": ["thiếu nhi", "tình bạn", "hài hước"]},
+	{"title": "Sử Ta Kể Cho Học Trò", "genre": "Lịch sử", "tags": ["lịch sử", "can đảm", "phiêu lưu"]},
+	{"title": "Ngõ Nhỏ Ngày Tết", "genre": "Tiểu thuyết", "tags": ["gia đình", "hy vọng", "hài hước"]},
+]
+
+## "Chuyen cua chau": cac trang cua mach chinh chuong 2 (khong gan voi mot khach).
+const MAIN_PAGES := {
+	"m1": "Trang mới: Trang cuối cuốn sổ bị xé mất, chỉ còn mép giấy và hai chữ \"Gửi cháu\".",
+	"m2": "Trang mới: Dưới gầm quầy, sau ngăn kéo, là một hộp bánh quy thiếc màu xanh. Chìa của chú Ba vừa khít.",
+	"m3": "Trang mới: Mười hai lá thư, mỗi năm một lá vào ngày sinh nhật cháu. Chưa lá nào được gửi.",
+}
+const MAIN_PAGE_ORDER := ["m1", "m2", "m3"]
 
 ## Sua sang tiem. kind "clean" = don dep (phai xong het 3 viec don dep moi trang tri duoc).
 ## Tac dung: "charm" = suc hut (khach toi nhanh hon), "tip" = them tien moi luot tu van,

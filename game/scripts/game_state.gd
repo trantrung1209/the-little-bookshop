@@ -17,6 +17,10 @@ var customer_index := 0
 var npc_progress := {}
 var pages: Array = []
 var ending_seen := false
+var chapter := 1               # chuong dang choi (2 = Mua gio bac)
+var ch2_intro_seen := false    # da xem doan mo dau chuong 2
+var ending2_seen := false      # da xem doan ket chuong 2 (Tet)
+var main_pages: Array = []     # id trang "Chuyen cua chau" da mo (m1, m2, m3)
 var upgrades: Array = []   # id cac mon sua sang da mua
 var sold := {}             # ten sach -> so cuon da ban (bo suu tap)
 var featured: Array = []   # toi da 3 tua sach dang bay tren ke trung bay
@@ -79,6 +83,10 @@ func reset() -> void:
 	npc_progress = {}
 	pages = []
 	ending_seen = false
+	chapter = 1
+	ch2_intro_seen = false
+	ending2_seen = false
+	main_pages = []
 	upgrades = []
 	sold = {}
 	featured = []
@@ -101,7 +109,8 @@ func save_game() -> void:
 		"stock": stock, "customer_index": customer_index, "npc_progress": npc_progress, "pages": pages,
 		"ending_seen": ending_seen, "upgrades": upgrades, "sold": sold, "featured": featured,
 		"rare_owned": rare_owned, "achievements": achievements, "noask_hits": noask_hits,
-		"tutorial": tutorial,
+		"tutorial": tutorial, "chapter": chapter, "ch2_intro_seen": ch2_intro_seen,
+		"ending2_seen": ending2_seen, "main_pages": main_pages,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -127,6 +136,8 @@ func load_game() -> void:
 	customer_index = int(d.get("customer_index", 0))
 	noask_hits = int(d.get("noask_hits", 0))
 	tutorial = int(d.get("tutorial", TUTORIAL_DONE))  # ban luu cu: bo qua huong dan
+	# ban luu cu (chua co chuong): da xem ket chuong 1 thi vao chuong 2
+	chapter = int(d.get("chapter", 2 if bool(d.get("ending_seen", false)) else 1))
 	for key in ["featured", "rare_owned", "achievements"]:
 		var arr = d.get(key, [])
 		if typeof(arr) == TYPE_ARRAY:
@@ -140,13 +151,21 @@ func load_game() -> void:
 	var st = d.get("stock", {})
 	if typeof(st) == TYPE_DICTIONARY:
 		for t in st:
-			if stock.has(t) or t in rare_owned:
+			if stock.has(t) or t in rare_owned or (chapter >= 2 and _is_ch2_book(t)):
 				stock[t] = int(st[t])
 	var np = d.get("npc_progress", {})
 	if typeof(np) == TYPE_DICTIONARY:
 		for k in np:
 			npc_progress[k] = int(np[k])
 	ending_seen = bool(d.get("ending_seen", false))
+	ch2_intro_seen = bool(d.get("ch2_intro_seen", false))
+	ending2_seen = bool(d.get("ending2_seen", false))
+	var mp = d.get("main_pages", [])
+	if typeof(mp) == TYPE_ARRAY:
+		for x in mp:
+			main_pages.append(str(x))
+	if chapter >= 2:
+		_add_ch2_stock()
 	var up = d.get("upgrades", [])
 	if typeof(up) == TYPE_ARRAY:
 		for u in up:
@@ -178,6 +197,8 @@ func total_stock() -> int:
 ## Moi sach dang ban duoc: sach co san + sach hiem da mo khoa.
 func all_books() -> Array:
 	var out: Array = Data.BOOKS.duplicate()
+	if chapter >= 2:
+		out.append_array(Data.BOOKS_CH2)
 	for b in Data.RARE_BOOKS:
 		if b["title"] in rare_owned:
 			out.append(b)
@@ -189,14 +210,79 @@ func is_unlocked(title: String) -> bool:
 	for b in Data.BOOKS:
 		if b["title"] == title:
 			return true
+	if chapter >= 2 and _is_ch2_book(title):
+		return true
 	return title in rare_owned
 
 
 func book_by_title(title: String) -> Dictionary:
-	for b in Data.BOOKS + Data.RARE_BOOKS:
+	for b in Data.BOOKS + Data.BOOKS_CH2 + Data.RARE_BOOKS:
 		if b["title"] == title:
 			return b
 	return {}
+
+
+func _is_ch2_book(title: String) -> bool:
+	for b in Data.BOOKS_CH2:
+		if b["title"] == title:
+			return true
+	return false
+
+
+## Moi sach chuong 2 co san 2 cuon khi moi vao chuong (khong ghi de neu da co).
+func _add_ch2_stock() -> void:
+	for b in Data.BOOKS_CH2:
+		if not stock.has(b["title"]):
+			stock[b["title"]] = 2
+
+
+# ---------- Chuong ----------
+
+## Goi khi xem xong doan ket chuong 1: sang chuong 2.
+func start_chapter2() -> void:
+	chapter = 2
+	_add_ch2_stock()
+
+
+func npc_done(nm: String) -> bool:
+	for c in Data.CUSTOMERS:
+		if c["name"] == nm and c.has("visits"):
+			return int(npc_progress.get(nm, 0)) >= c["visits"].size()
+	return false
+
+
+## Mo cac trang "Chuyen cua chau" du dieu kien. Tra ve id cac trang vua mo.
+func check_main_pages() -> Array:
+	var got: Array = []
+	if chapter < 2:
+		return got
+	var any_done := false
+	for c in Data.CUSTOMERS:
+		if int(c.get("chapter", 1)) == 2 and c.has("visits") and npc_done(c["name"]):
+			any_done = true
+	if any_done and not "m1" in main_pages:
+		main_pages.append("m1")
+		got.append("m1")
+	if "m1" in main_pages and npc_done("Chú Ba") and npc_done("Bà Sáu") and not "m2" in main_pages:
+		main_pages.append("m2")
+		got.append("m2")
+	return got
+
+
+func add_main_page(id: String) -> void:
+	if not id in main_pages:
+		main_pages.append(id)
+
+
+## Den luc xem doan ket: chuong 1 xong so ma chua xem, hoac chuong 2 xong so ma chua xem.
+func ending_due() -> String:
+	if chapter == 1 and story_complete() and not ending_seen:
+		return "ending1"
+	if chapter == 2 and not ch2_intro_seen:
+		return "intro2"
+	if chapter == 2 and story_complete() and not ending2_seen:
+		return "ending2"
+	return ""
 
 
 func books_in_stock() -> Array:
@@ -405,20 +491,38 @@ func close_minutes() -> float:
 ## true khi moi NPC co cot truyen deu da mo het trang so -> du dieu kien xem doan ket.
 func story_complete() -> bool:
 	for c in Data.CUSTOMERS:
+		if int(c.get("chapter", 1)) != chapter:
+			continue
 		if c.has("visits") and int(npc_progress.get(c["name"], 0)) < c["visits"].size():
 			return false
 	return true
+
+
+## NPC co the ghe hom nay: dung chuong, chua xong tuyen, du dieu kien "requires".
+func _available(c: Dictionary) -> bool:
+	if not c.has("visits"):
+		return true
+	if int(c.get("chapter", 1)) > chapter:
+		return false
+	var k := int(npc_progress.get(c["name"], 0))
+	if k >= c["visits"].size():
+		return false
+	var req := str(c["visits"][k].get("requires", ""))
+	return req == "" or npc_done(req)
 
 
 func next_customer() -> Dictionary:
 	var n: int = Data.CUSTOMERS.size()
 	for k in n:
 		var c: Dictionary = Data.CUSTOMERS[(customer_index + k) % n]
-		if c.has("visits") and int(npc_progress.get(c["name"], 0)) >= c["visits"].size():
-			continue  # NPC da xong cot truyen
+		if not _available(c):
+			continue  # NPC da xong cot truyen, chua toi chuong, hoac chua du dieu kien
 		customer_index += k + 1
 		return c
 	customer_index += 1
+	for c in Data.CUSTOMERS:
+		if not c.has("visits"):
+			return c
 	return Data.CUSTOMERS[customer_index % n]
 
 
@@ -460,6 +564,7 @@ func record_result(customer: Dictionary, visit: Dictionary, book: Dictionary, as
 			npc_progress[nm] = int(npc_progress.get(nm, 0)) + 1
 			pages.append({"name": nm, "text": visit["page"]})
 			res["new_page"] = true
+			res["main_pages"] = check_main_pages()
 	elif sc <= 0:
 		res["line"] = visit["miss"]
 		res["reward"] = 10

@@ -34,6 +34,7 @@ var asked_ids: Array = []     # cau da hoi khach nay (doc vi khach)
 var ask_ids: Array = []       # lua chon dang hien: "like" / "avoid" / "note" / "choose"
 var choosing := ""            # "ask" (dang hoi) hoac "book" (dang chon sach)
 var seller_npc: Node2D = null # chu Ba ve chai dung o cua vao ngay co nguoi ban sach
+var playing_story := ""        # doan truyen dang chieu: "ending1" / "intro2" / "ending2"
 const SELLER_SPOT := Vector2(1780, 949)
 
 
@@ -55,6 +56,7 @@ func _ready() -> void:
 	ui.new_game_pressed.connect(_on_new_game)
 	ui.main_menu_requested.connect(_on_main_menu)
 	ui.ending_finished.connect(_on_ending_finished)
+	ui.chapter_intro_finished.connect(_on_chapter_intro_finished)
 	_show_main_menu()
 
 
@@ -63,7 +65,8 @@ func _show_main_menu() -> void:
 	var info := ""
 	if GameState.has_save():
 		GameState.load_game()
-		info = "Ngày %d · %d tiền · %d trang sổ" % [GameState.day, GameState.coins, GameState.pages.size()]
+		info = "Chương %d · Ngày %d · %d tiền · %d trang sổ" % [GameState.chapter, GameState.day,
+			GameState.coins, GameState.pages.size()]
 	view.apply_upgrades()
 	view.set_weather("sun")
 	view.set_time(600.0)
@@ -83,6 +86,13 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Phim thu nghiem, CHI chay trong Godot editor (ban xuat ra dien thoai khong co):
+	# F9 = coi nhu xong so chuong 1, F10 = coi nhu xong so chuong 2 -> chieu doan truyen ngay.
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and OS.has_feature("editor") and GameState.in_game:
+		if key.keycode == KEY_F9 or key.keycode == KEY_F10:
+			_debug_finish_chapter(1 if key.keycode == KEY_F9 else 2)
+			return
 	if ui.busy():
 		return
 	var touch := event as InputEventScreenTouch
@@ -102,8 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_continue_game() -> void:
 	GameState.load_game()
 	GameState.in_game = true
-	if GameState.story_complete() and not GameState.ending_seen:
-		ui.show_ending()  # thoat game luc toi dung ngay mo het so: van duoc xem doan ket
+	if _play_due_story():  # thoat game luc toi dung ngay mo het so: van duoc xem doan truyen
 		return
 	_start_prep()
 
@@ -250,14 +259,63 @@ func _start_evening() -> void:
 
 func _on_new_day() -> void:
 	ui.buzz(40)
-	if GameState.story_complete() and not GameState.ending_seen:
-		ui.show_ending()  # mo het so cua ong -> doan ket truoc khi sang ngay moi
+	if _play_due_story():  # mo het so -> doan ket / mo dau chuong moi truoc khi sang ngay moi
 		return
 	_start_prep()
 
 
+## Chieu doan truyen dang den luc xem (ket chuong 1, mo dau chuong 2, ket chuong 2).
+## Tra ve true neu co doan truyen dang chieu.
+func _play_due_story() -> bool:
+	playing_story = GameState.ending_due()
+	match playing_story:
+		"ending1":
+			ui.show_ending()
+		"intro2":
+			ui.show_chapter2_intro()
+		"ending2":
+			GameState.add_main_page("m3")  # dem ba muoi: mo hop thiec
+			GameState.save_game()
+			ui.show_ending2()
+		_:
+			return false
+	return true
+
+
 func _on_ending_finished() -> void:
+	if playing_story == "ending2":
+		GameState.ending2_seen = true
+		GameState.save_game()
+		_start_prep()
+		GameState.save_game()
+		return
+	# xong chuong 1 -> sang chuong 2, chieu luon doan mo dau
 	GameState.ending_seen = true
+	GameState.start_chapter2()
+	GameState.save_game()
+	_play_due_story()
+
+
+## Chi dung de thu: mo het trang so cua mot chuong roi chieu doan truyen den han.
+func _debug_finish_chapter(ch: int) -> void:
+	if ch == 2 and GameState.chapter < 2:
+		GameState.ending_seen = true
+		GameState.ch2_intro_seen = true
+		GameState.start_chapter2()
+	for c in Data.CUSTOMERS:
+		if c.has("visits") and int(c.get("chapter", 1)) == ch:
+			var nm: String = c["name"]
+			while int(GameState.npc_progress.get(nm, 0)) < c["visits"].size():
+				var k := int(GameState.npc_progress.get(nm, 0))
+				GameState.pages.append({"name": nm, "text": c["visits"][k]["page"]})
+				GameState.npc_progress[nm] = k + 1
+	GameState.check_main_pages()
+	GameState.save_game()
+	_play_due_story()
+
+
+func _on_chapter_intro_finished() -> void:
+	GameState.ch2_intro_seen = true
 	GameState.save_game()
 	_start_prep()
 	GameState.save_game()
@@ -481,6 +539,8 @@ func _on_choice(i: int) -> void:
 	dialog_queue = []
 	if res["new_page"]:
 		dialog_queue.append("~ Một trang mới trong sổ của ông vừa mở ra.")
+	if not res.get("main_pages", []).is_empty():
+		dialog_queue.append("~ Một trang trong \"Chuyện của cháu\" vừa mở ra.")
 	ui.say("“%s”" % res["line"])
 	ui.show_continue(true)
 	_check_achievements()

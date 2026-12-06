@@ -15,6 +15,7 @@ signal continue_game_pressed   # man hinh chinh: Choi tiep
 signal new_game_pressed        # da xem xong phan mo dau cua Van moi
 signal main_menu_requested     # menu tam dung: ve man hinh chinh
 signal ending_finished         # xem xong doan ket + credits
+signal chapter_intro_finished  # xem xong doan mo dau chuong 2
 
 const Data = preload("res://scripts/game_data.gd")
 const FONT_PATH := "res://assets/fonts/unifont_vi.otf"
@@ -955,9 +956,22 @@ func _fill_achievements() -> void:
 
 func _fill_pages() -> void:
 	var total := 0
+	var opened_total := 0
+	if GameState.chapter >= 2:
+		_label(notebook_list, "Chuyện của cháu", 28, ACCENT)
+		for id in Data.MAIN_PAGE_ORDER:
+			total += 1
+			if id in GameState.main_pages:
+				opened_total += 1
+				var mt := _label(notebook_list, "• " + str(Data.MAIN_PAGES[id]), 22)
+				mt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			else:
+				_label(notebook_list, "• …trang chưa mở", 22, Color(INK, 0.4))
 	for c in Data.CUSTOMERS:
 		if not c.has("visits"):
 			continue
+		if int(c.get("chapter", 1)) > GameState.chapter:
+			continue  # khach cua chuong sau: chua hien
 		var nm: String = c["name"]
 		var n_pages: int = c["visits"].size()
 		total += n_pages
@@ -966,11 +980,12 @@ func _fill_pages() -> void:
 		for pg in GameState.pages:
 			if pg["name"] == nm:
 				opened += 1
+				opened_total += 1
 				var t := _label(notebook_list, "• " + str(pg["text"]), 22)
 				t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		for _k in range(n_pages - opened):
 			_label(notebook_list, "• …trang chưa mở", 22, Color(INK, 0.4))
-	notebook_title.text = "Sổ của ông · đã mở %d/%d trang" % [GameState.pages.size(), total]
+	notebook_title.text = "Sổ của ông · đã mở %d/%d trang" % [opened_total, total]
 
 
 func close_notebook() -> void:
@@ -1008,6 +1023,33 @@ const ENDING_PAGES := [
 	"Gần tối, cô Liên ngồi giữa tiệm đọc thơ từ tập bìa xanh. Bé Thỏ ngồi hàng đầu, mẹ bé đứng nép ở cửa.\n\nNgoài hiên, chú Đức vừa vá xe vừa lẩm nhẩm đọc theo.",
 	"Cuốn sổ của ông giờ không còn trang nào để trống.\n\nNhưng tiệm sách thì vẫn còn rất nhiều ngày để viết tiếp.",
 ]
+
+# ---- Chuong 2: Mua gio bac ----
+const C2_INTRO_PAGES := [
+	"Chương 2\nMùa gió bấc",
+	"Gió bấc tràn về phố. Trên quầy có hai lá thư chờ sẵn.",
+	"Lá thứ nhất của mẹ:\n\n“Qua Tết con về Đà Lạt chưa? Mẹ để phòng cho con.”",
+	"Lá thứ hai đóng dấu một công ty nhà đất, ký tên Khải:\n\n“Chúng tôi muốn mua lại mặt bằng đầu phố, giá tốt. Mong nhận trả lời trước Tết.”",
+	"Cháu cất hai lá thư vào ngăn kéo, chưa trả lời lá nào.\n\nGiờ thì, mở cửa tiệm đã.",
+	"Chương 2\n\n• Khách mới ghé tiệm, mỗi người giữ một chuyện cũ của ông.\n• Mục \"Chuyện của cháu\" trong sổ sẽ mở dần theo câu chuyện.\n• Có thêm 6 đầu sách mới, gồm cả thơ.",
+]
+const C2_INTRO_IMAGES := ["c2_mo_chuong", "c2_mo_chuong", "c2_mo_chuong", "c2_mo_chuong", "c2_mo_chuong", "shop_bg"]
+
+const C2_ENDING_PAGES := [
+	"Đêm ba mươi Tết.\n\nTiệm đã đóng cửa. Ngoài phố, pháo nổ lách tách.",
+	"Cháu ngồi dưới gầm quầy, cạnh chiếc đèn bàn, đúng chỗ ông vẫn ngồi. Chìa khoá của chú Ba xoay một vòng, nắp hộp thiếc bật mở.",
+	"Mười hai lá thư, mỗi năm một lá vào ngày sinh nhật cháu. Chưa lá nào được gửi.\n\nLá cuối cùng viết:",
+	"“Cháu thương,\n\nNăm nay cháu hai mươi hai tuổi. Ông không gửi thư nào vì sợ cháu bận, lại phải viết thư trả lời ông già này. Ông không trách gì cháu cả.”",
+	"“Người ta lớn lên thì đi xa. Sách cũng vậy: có cuốn nằm một chỗ, có cuốn đi khắp nơi.”",
+	"“Trang cuối cuốn sổ ông xé ra kẹp vào đây. Trang đó ông để trống, dành cho cháu viết.\n\nÔng.”",
+	"Sáng mùng Một, cháu treo lại tấm bảng phấn trước cửa. Nét chữ của ông vẫn còn mờ mờ bên dưới.",
+	"Người xông đất là chú Ba, theo sau là anh Khải. Hai cha con đứng trước tấm ảnh cũ rất lâu, không ai nói gì.",
+	"Trưa, anh Phong dẫn đám học trò tới, mỗi đứa được chọn một cuốn làm quà Tết. Trên quầy, ấm chè của bà Sáu bốc khói. Chị Mai cắm một cành mai vào chiếc bình cũ.",
+	"Tối đó, cháu viết thư cho mẹ: “Tết sau mẹ xuống phố ăn Tết với con nhé. Tiệm sách vẫn mở cửa.”\n\nRồi cháu mở trang giấy ông để trống, viết dòng đầu tiên.",
+	"Cháu ghi: Mùng Một Tết Ất Hợi. Cháu ở lại.",
+]
+const C2_ENDING_IMAGES := ["c2_hop_thu", "c2_hop_thu", "c2_hop_thu", "c2_hop_thu", "c2_hop_thu", "c2_hop_thu",
+	"c2_tet", "c2_anh_cu", "c2_tet", "c2_mo_chuong", "c2_tet"]
 
 const CREDITS_TEXT := "The Little Bookshop\nTiệm sách nhỏ phố cũ\n\n\nThiết kế, viết truyện và phát triển\nTrung Nguyen\n\n\nNhân vật pixel\ntạo với PixelLab\n\nNhạc nền\n\"Hush Hamlet\", \"Apple Cider\"\ncủa Zane Little Music (CC0)\n\nTiếng động\ntự tạo cho game\n\nPhông chữ\nGNU Unifont (SIL Open Font License)\n\nCông cụ\nGodot Engine (giấy phép MIT)\n\n\nCảm ơn bạn đã ghé tiệm."
 
@@ -1440,6 +1482,18 @@ func show_ending() -> void:
 	_show_story(ENDING_PAGES, ENDING_IMAGES, "ending")
 
 
+## Mo dau chuong 2 (sau khi xem ket chuong 1).
+func show_chapter2_intro() -> void:
+	Audio.play_music("menu")
+	_show_story(C2_INTRO_PAGES, C2_INTRO_IMAGES, "chapter2")
+
+
+## Ket chuong 2: dem ba muoi mo hop thiec, sang mung Mot, roi chay Credits.
+func show_ending2() -> void:
+	Audio.play_music("menu")
+	_show_story(C2_ENDING_PAGES, C2_ENDING_IMAGES, "ending")
+
+
 func _show_story(story: Array, images: Array, mode: String) -> void:
 	_story_pages = story
 	_story_images = images
@@ -1565,6 +1619,9 @@ func _end_intro() -> void:
 		_roll_credits()
 		return
 	_fade_out_title()
+	if _story_mode == "chapter2":
+		chapter_intro_finished.emit()
+		return
 	new_game_pressed.emit()
 
 

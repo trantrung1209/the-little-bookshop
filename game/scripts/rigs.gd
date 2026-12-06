@@ -43,4 +43,14 @@ const RIGS := {
 	"chu_ba": {
 		"native": true,
 	},
+	# Chuong 2
+	"ong_khai": {
+		"native": true,
+	},
+	"anh_phong": {
+		"native": true,
+	},
+	"ba_sau": {
+		"native": true,
+	},
 }
